@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro — media voti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400;12..96,75..100,700;12..96,75..100,800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --carta:#FBFAF6;
+    --quadretto:#C9D6E8;
+    --biro:#1B3A6B;
+    --biro-chiara:#4A6A9E;
+    --rossa:#D6342C;
+    --verde:#2E7D53;
+    --grigio:#7C8494;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    background-color:var(--carta);
+    background-image:
+      linear-gradient(var(--quadretto) 1px, transparent 1px),
+      linear-gradient(90deg, var(--quadretto) 1px, transparent 1px);
+    background-size:22px 22px;
+    background-position:-1px -1px;
+    font-family:'Public Sans',system-ui,sans-serif;
+    color:var(--biro);
+    min-height:100vh;
+    padding:0 16px 80px;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 0%, rgba(251,250,246,0) 40%, rgba(251,250,246,.85) 100%);
+  }
+
+  .foglio{max-width:660px;margin:0 auto;position:relative}
+
+  header{padding:44px 0 28px;border-bottom:2px solid var(--biro)}
+  .occhiello{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--biro-chiara);margin-bottom:10px;
+  }
+  h1{
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+    font-size:clamp(34px,9vw,54px);line-height:.94;letter-spacing:-.02em;
+  }
+  h1 em{font-style:normal;color:var(--rossa)}
+  .sottotitolo{margin-top:12px;font-size:15px;color:var(--grigio);max-width:38ch}
+
+  /* ---- pannello media generale ---- */
+  .generale{
+    display:flex;align-items:flex-end;gap:20px;
+    padding:26px 0 22px;border-bottom:1px dashed var(--quadretto);
+  }
+  .media-num{
+    font-family:'JetBrains Mono',monospace;font-weight:700;
+    font-size:64px;line-height:.85;letter-spacing:-.04em;
+  }
+  .media-num.giu{color:var(--rossa)}
+  .media-num.su{color:var(--verde)}
+  .media-etichetta{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--grigio);
+    padding-bottom:6px;line-height:1.7;
+  }
+
+  /* ---- materia ---- */
+  .materia{padding:26px 0;border-bottom:1px dashed var(--quadretto)}
+  .riga-testa{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+  .nome-materia{
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:700;
+    font-size:21px;letter-spacing:-.01em;flex:1;
+  }
+  .media-materia{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:21px}
+  .media-materia.giu{color:var(--rossa)}
+  .media-materia.su{color:var(--verde)}
+
+  /* ---- il grafico: la riga della sufficienza ---- */
+  .grafico{position:relative;height:88px;margin:0 0 16px}
+  .linea-sei{
+    position:absolute;left:0;right:0;top:50%;height:0;
+    border-top:2px solid var(--rossa);opacity:.75;
+  }
+  .linea-sei::after{
+    content:"6";position:absolute;right:0;top:-9px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+    color:var(--rossa);background:var(--carta);padding:0 4px;
+  }
+  .voto{
+    position:absolute;transform:translate(-50%,-50%);
+    width:32px;height:32px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+    background:var(--biro);color:var(--carta);
+    cursor:pointer;border:none;
+    transition:transform .18s ease;
+  }
+  .voto.insuff{background:var(--rossa)}
+  .voto:hover,.voto:focus-visible{transform:translate(-50%,-50%) scale(1.18)}
+  .voto:focus-visible{outline:2px solid var(--biro);outline-offset:3px}
+
+  .vuoto{
+    font-size:14px;color:var(--grigio);font-style:italic;
+    position:absolute;top:50%;transform:translateY(-50%);
+    background:var(--carta);padding:0 8px;
+  }
+
+  /* ---- input ---- */
+  .aggiungi{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text],input[type=number]{
+    font-family:'Public Sans',sans-serif;font-size:15px;color:var(--biro);
+    background:transparent;border:none;border-bottom:1.5px solid var(--biro-chiara);
+    padding:7px 2px;min-width:0;
+  }
+  input:focus{outline:none;border-bottom-color:var(--rossa)}
+  input::placeholder{color:var(--grigio)}
+  .voto-input{width:74px}
+  .materia-input{flex:1;min-width:150px}
+
+  button.azione{
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;
+    background:var(--biro);color:var(--carta);
+    border:none;padding:9px 16px;cursor:pointer;
+    transition:background .15s ease;
+  }
+  button.azione:hover{background:var(--rossa)}
+  button.azione:focus-visible{outline:2px solid var(--rossa);outline-offset:2px}
+  button.fantasma{
+    background:transparent;color:var(--grigio);
+    border:1.5px solid var(--quadretto);
+  }
+  button.fantasma:hover{background:transparent;color:var(--rossa);border-color:var(--rossa)}
+
+  /* ---- serve ---- */
+  .serve{
+    margin-top:14px;padding:12px 14px;
+    background:rgba(27,58,107,.05);
+    border-left:3px solid var(--biro);
+    font-size:14px;line-height:1.5;
+  }
+  .serve b{font-family:'JetBrains Mono',monospace;font-size:15px}
+  .serve.impossibile{border-left-color:var(--rossa);background:rgba(214,52,44,.06)}
+  .serve.fatto{border-left-color:var(--verde);background:rgba(46,125,83,.06)}
+
+  .nuova-materia{padding:30px 0}
+  .nota{
+    margin-top:36px;font-size:13px;color:var(--grigio);line-height:1.6;
+    border-top:2px solid var(--biro);padding-top:16px;
+  }
+  .nota code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--biro)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="foglio">
+
+  <header>
+    <div class="occhiello">quadretti / secondo quadrimestre</div>
+    <h1>Quanto mi serve<br>al <em>prossimo</em> compito.</h1>
+    <p class="sottotitolo">Scrivi i voti che hai preso. La riga rossa è il 6. Il resto lo calcola da solo.</p>
+  </header>
+
+  <div class="generale">
+    <div class="media-num" id="mediaGenerale">—</div>
+    <div class="media-etichetta">media<br>generale</div>
+  </div>
+
+  <div id="materie"></div>
+
+  <div class="nuova-materia">
+    <div class="aggiungi">
+      <input type="text" id="nuovaMateria" class="materia-input" placeholder="Aggiungi una materia (es. Matematica)">
+      <button class="azione" onclick="aggiungiMateria()">Aggiungi</button>
+      <button class="azione fantasma" onclick="svuota()">Svuota tutto</button>
+    </div>
+  </div>
+
+  <p class="nota">
+    I voti restano salvati su questo dispositivo, anche se chiudi la pagina.
+    Il salvataggio si chiama <code>localStorage</code> — cerca la parola nel codice per vedere come funziona.
+  </p>
+
+</div>
+
+<script>
+// ---------- I DATI ----------
+// Tutto il programma è basato su questa lista. Ogni materia ha un nome,
+// una lista di voti e un obiettivo (la media a cui vuoi arrivare).
+let materie = [
+  { nome: "Matematica", voti: [5, 6.5, 4.5], obiettivo: 6 },
+  { nome: "Italiano",   voti: [7, 6, 7.5],   obiettivo: 7 }
+];
+
+// ---------- SALVARE E RICARICARE ----------
+// localStorage è un cassetto che il browser tiene sul tuo computer.
+// Ci puoi mettere solo testo, quindi la lista va convertita con JSON.
+const CHIAVE = "registro-voti";
+
+function salva(){
+  try {
+    localStorage.setItem(CHIAVE, JSON.stringify(materie));
+  } catch (e) {
+    // Se il browser blocca il salvataggio, la pagina funziona lo stesso.
+    console.log("Salvataggio non disponibile:", e);
+  }
+}
+
+function carica(){
+  try {
+    const testo = localStorage.getItem(CHIAVE);
+    if (testo) materie = JSON.parse(testo);
+  } catch (e) {
+    console.log("Caricamento non riuscito:", e);
+  }
+}
+
+// ---------- I CALCOLI ----------
+function media(voti){
+  if (voti.length === 0) return null;
+  const somma = voti.reduce((tot, v) => tot + v, 0);
+  return somma / voti.length;
+}
+
+// Quanto devi prendere al prossimo compito per arrivare all'obiettivo?
+// Formula: (obiettivo * (numeroVoti + 1)) - sommaVotiAttuali
+function votoNecessario(voti, obiettivo){
+  const somma = voti.reduce((tot, v) => tot + v, 0);
+  return obiettivo * (voti.length + 1) - somma;
+}
+
+// ---------- DISEGNARE LA PAGINA ----------
+function disegna(){
+  salva(); // ogni volta che qualcosa cambia, la pagina si ridisegna e salva
+  const contenitore = document.getElementById("materie");
+  contenitore.innerHTML = "";
+
+  materie.forEach((materia, i) => {
+    const m = media(materia.voti);
+    const box = document.createElement("div");
+    box.className = "materia";
+
+    // --- riga del titolo ---
+    const testa = document.createElement("div");
+    testa.className = "riga-testa";
+    testa.innerHTML = `
+      <span class="nome-materia">${materia.nome}</span>
+      <span class="media-materia ${m === null ? "" : (m < 6 ? "giu" : "su")}">
+        ${m === null ? "—" : m.toFixed(2)}
+      </span>`;
+    const elimina = document.createElement("button");
+    elimina.className = "azione fantasma";
+    elimina.textContent = "×";
+    elimina.setAttribute("aria-label", "Elimina " + materia.nome);
+    elimina.onclick = () => { materie.splice(i, 1); disegna(); };
+    testa.appendChild(elimina);
+    box.appendChild(testa);
+
+    // --- il grafico con la riga della sufficienza ---
+    const grafico = document.createElement("div");
+    grafico.className = "grafico";
+    grafico.innerHTML = '<div class="linea-sei"></div>';
+
+    if (materia.voti.length === 0){
+      grafico.innerHTML += '<span class="vuoto">nessun voto ancora</span>';
+    } else {
+      materia.voti.forEach((voto, j) => {
+        const puntino = document.createElement("button");
+        puntino.className = "voto" + (voto < 6 ? " insuff" : "");
+        puntino.textContent = voto;
+        puntino.title = "Clicca per cancellare";
+        // posizione orizzontale: distribuiti nello spazio
+        puntino.style.left = (10 + (j * 72) / Math.max(materia.voti.length, 1)) + "%";
+        // posizione verticale: 6 sta a metà, 10 in alto, 2 in basso
+        const alt = 50 - (voto - 6) * 11;
+        puntino.style.top = Math.max(8, Math.min(92, alt)) + "%";
+        puntino.onclick = () => { materia.voti.splice(j, 1); disegna(); };
+        grafico.appendChild(puntino);
+      });
+    }
+    box.appendChild(grafico);
+
+    // --- input nuovo voto + obiettivo ---
+    const riga = document.createElement("div");
+    riga.className = "aggiungi";
+
+    const campoVoto = document.createElement("input");
+    campoVoto.type = "number"; campoVoto.step = "0.25"; campoVoto.min = "1"; campoVoto.max = "10";
+    campoVoto.className = "voto-input"; campoVoto.placeholder = "voto";
+    campoVoto.onkeydown = (e) => { if (e.key === "Enter") salvaVoto(); };
+
+    const bottone = document.createElement("button");
+    bottone.className = "azione"; bottone.textContent = "Segna";
+    bottone.onclick = salvaVoto;
+
+    function salvaVoto(){
+      const v = parseFloat(campoVoto.value);
+      if (!isNaN(v) && v >= 1 && v <= 10){ materia.voti.push(v); disegna(); }
+    }
+
+    const campoObiettivo = document.createElement("input");
+    campoObiettivo.type = "number"; campoObiettivo.step = "0.5"; campoObiettivo.min = "1"; campoObiettivo.max = "10";
+    campoObiettivo.className = "voto-input"; campoObiettivo.value = materia.obiettivo;
+    campoObiettivo.setAttribute("aria-label", "Media obiettivo");
+    campoObiettivo.oninput = () => {
+      const o = parseFloat(campoObiettivo.value);
+      if (!isNaN(o)) { materia.obiettivo = o; disegna(); }
+    };
+
+    const etichetta = document.createElement("span");
+    etichetta.style.cssText = "font-size:13px;color:var(--grigio);align-self:center";
+    etichetta.textContent = "obiettivo:";
+
+    riga.append(campoVoto, bottone, etichetta, campoObiettivo);
+    box.appendChild(riga);
+
+    // --- il calcolo: quanto ti serve ---
+    const serve = document.createElement("div");
+    const necessario = votoNecessario(materia.voti, materia.obiettivo);
+    if (m !== null && m >= materia.obiettivo){
+      serve.className = "serve fatto";
+      serve.innerHTML = `Obiettivo già raggiunto. Anche con un <b>${Math.max(1, necessario).toFixed(1)}</b> resti sopra.`;
+    } else if (necessario > 10){
+      serve.className = "serve impossibile";
+      serve.innerHTML = `Con un solo voto non ci arrivi: servirebbe <b>${necessario.toFixed(1)}</b>. Ti servono almeno due compiti.`;
+    } else {
+      serve.className = "serve";
+      serve.innerHTML = `Al prossimo compito ti serve <b>${necessario.toFixed(1)}</b> per avere ${materia.obiettivo} di media.`;
+    }
+    box.appendChild(serve);
+
+    contenitore.appendChild(box);
+  });
+
+  // --- media generale (media di tutte le medie) ---
+  const medieValide = materie.map(x => media(x.voti)).filter(x => x !== null);
+  const generale = document.getElementById("mediaGenerale");
+  if (medieValide.length === 0){
+    generale.textContent = "—";
+    generale.className = "media-num";
+  } else {
+    const g = medieValide.reduce((t, v) => t + v, 0) / medieValide.length;
+    generale.textContent = g.toFixed(2);
+    generale.className = "media-num " + (g < 6 ? "giu" : "su");
+  }
+}
+
+function aggiungiMateria(){
+  const campo = document.getElementById("nuovaMateria");
+  const nome = campo.value.trim();
+  if (nome === "") return;
+  materie.push({ nome: nome, voti: [], obiettivo: 6 });
+  campo.value = "";
+  disegna();
+}
+document.getElementById("nuovaMateria")
+  .addEventListener("keydown", e => { if (e.key === "Enter") aggiungiMateria(); });
+
+function svuota(){
+  if (!confirm("Cancello tutte le materie e tutti i voti?")) return;
+  materie = [];
+  disegna();
+}
+
+carica();   // prima leggi quello che c'era salvato
+disegna();  // poi disegna la pagina
+</script>
+</body>
+</html>
